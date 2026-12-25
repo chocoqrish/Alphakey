@@ -1,0 +1,30 @@
+name: Build Alpha Key VST3
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -A x64 -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build VST3
+        run: cmake --build build --config Release --target KeyDetector_VST3 --parallel
+
+      - name: Upload VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: AlphaKey-Windows-x64-VST3
+          path: build/KeyDetector_artefacts/Release/VST3/Alpha Key.vst3
+          if-no-files-found: error
+          compression-level: 6
